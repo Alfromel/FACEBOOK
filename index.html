@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook - Inicia sesión</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+        }
+
+        /* Contenedor principal - estilo Facebook */
+        .main-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 980px;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin: 40px 0 20px 0;
+        }
+
+        .brand-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 580px;
+            text-align: left;
+            padding-right: 32px;
+            margin-bottom: 20px;
+        }
+
+        .brand-section img {
+            height: 106px;
+            margin: -28px 0 -10px -28px;
+        }
+
+        .brand-section .fb-text-fallback {
+            font-size: 56px;
+            font-weight: 700;
+            color: #1877f2;
+            display: none;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .brand-section .tagline {
+            font-size: 28px;
+            font-weight: 400;
+            line-height: 32px;
+            color: #1c1e21;
+            max-width: 500px;
+            margin-top: -8px;
+            font-family: SFProDisplay-Regular, Helvetica, Arial, sans-serif;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
+            padding: 20px 16px 28px 16px;
+            text-align: center;
+            width: 396px;
+            max-width: 100%;
+            flex-shrink: 0;
+        }
+
+        .login-card input {
+            width: 100%;
+            height: 52px;
+            padding: 14px 16px;
+            font-size: 17px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            outline: none;
+            color: #1d2129;
+        }
+
+        .login-card input:focus {
+            border-color: #1877f2;
+            box-shadow: 0 0 0 2px #e7f3ff;
+            caret-color: #1877f2;
+        }
+
+        .login-card input::placeholder {
+            color: #90949c;
+            font-size: 17px;
+            font-weight: 400;
+        }
+
+        .login-btn {
+            background-color: #1877f2;
+            border: none;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            height: 48px;
+            width: 100%;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 6px;
+            line-height: 48px;
+            transition: background-color 0.2s ease;
+        }
+
+        .login-btn:hover {
+            background-color: #166fe5;
+        }
+
+        .login-btn:active {
+            background-color: #145dbf;
+            transform: scale(0.98);
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: center;
+            margin: 16px 0 20px;
+            color: #1877f2;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .divider {
+            border-bottom: 1px solid #dadde1;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .create-btn {
+            background-color: #42b72a;
+            border: none;
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            height: 48px;
+            padding: 0 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            min-width: max-content;
+        }
+
+        .create-btn:hover {
+            background-color: #36a420;
+        }
+
+        .create-btn:active {
+            background-color: #2b8c1a;
+            transform: scale(0.98);
+        }
+
+        .error-msg {
+            background: #ffebe8;
+            border: 1px solid #dd3c10;
+            color: #1c1e21;
+            font-size: 14px;
+            padding: 12px 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            display: none;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.1);
+            width: 432px;
+            max-width: calc(100vw - 20px);
+            padding: 20px 16px;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .modal-header h2 {
+            font-size: 32px;
+            font-weight: 600;
+            color: #1c1e21;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #606770;
+            line-height: 1;
+            padding: 0 4px;
+            margin-top: -8px;
+        }
+
+        .close-btn:hover {
+            color: #1c1e21;
+        }
+
+        .modal-subtitle {
+            font-size: 15px;
+            color: #606770;
+            margin-bottom: 16px;
+            font-weight: 400;
+        }
+
+        .modal input {
+            width: 100%;
+            height: 40px;
+            padding: 8px 10px;
+            font-size: 15px;
+            border: 1px solid #ccd0d5;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            background-color: #f5f6f7;
+            outline: none;
+        }
+
+        .modal input:focus {
+            border-color: #1877f2;
+            box-shadow: 0 0 0 2px #e7f3ff;
+        }
+
+        .modal input::placeholder {
+            color: #8a8d91;
+            font-size: 15px;
+        }
+
+        .name-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .name-row input {
+            flex: 1;
+        }
+
+        .register-btn {
+            background-color: #00a400;
+            border: none;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            height: 36px;
+            width: 100%;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+            transition: background-color 0.2s ease;
+        }
+
+        .register-btn:hover {
+            background-color: #008c00;
+        }
+
+        .register-btn:active {
+            background-color: #007a00;
+            transform: scale(0.98);
+        }
+
+        .info-text {
+            font-size: 11px;
+            color: #777;
+            margin: 12px 0 4px 0;
+            line-height: 1.4;
+            text-align: left;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #1c1e21;
+            padding-bottom: 30px;
+        }
+
+        .footer-note strong {
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .footer-note strong:hover {
+            text-decoration: underline;
+        }
+
+        /* Estilos responsive - Mobile */
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+                gap: 0;
+                margin-top: 20px;
+            }
+
+            .brand-section {
+                text-align: center;
+                padding-right: 0;
+                max-width: 400px;
+                min-width: unset;
+                width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .brand-section img {
+                height: 60px;
+                margin: 0 auto 8px auto;
+                display: block;
+            }
+
+            .brand-section .fb-text-fallback {
+                font-size: 48px;
+                text-align: center;
+            }
+
+            .brand-section .tagline {
+                font-size: 18px;
+                text-align: center;
+                margin-top: 0;
+                line-height: 22px;
+                padding: 0 10px;
+            }
+
+            .login-card {
+                width: 100%;
+                max-width: 400px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0 10px;
+                justify-content: flex-start;
+                padding-top: 20px;
+            }
+
+            .brand-section img {
+                height: 50px;
+            }
+
+            .brand-section .fb-text-fallback {
+                font-size: 38px;
+            }
+
+            .brand-section .tagline {
+                font-size: 16px;
+                padding: 0 20px;
+                line-height: 20px;
+            }
+
+            .login-card {
+                box-shadow: none;
+                padding: 16px 12px 24px 12px;
+                background: transparent;
+            }
+
+            .login-card input {
+                height: 48px;
+                font-size: 16px;
+            }
+
+            .login-btn {
+                height: 44px;
+                font-size: 18px;
+                line-height: 44px;
+            }
+
+            .create-btn {
+                height: 44px;
+                font-size: 16px;
+                padding: 0 20px;
+            }
+
+            .modal {
+                width: 100%;
+                max-width: 100%;
+                margin: 0 10px;
+                border-radius: 12px 12px 0 0;
+                position: fixed;
+                bottom: 0;
+                animation: slideUp 0.3s ease;
+            }
+
+            @keyframes slideUp {
+                from {
+                    transform: translateY(100%);
+                }
+                to {
+                    transform: translateY(0);
+                }
+            }
+        }
+
+        @media (min-width: 901px) {
+            .brand-section {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <!-- Sección de marca (izquierda en desktop) -->
+        <div class="brand-section">
+            <img src="https://static.xx.fbcdn.net/rsrc.php/y8/r/dF5SId3UHWd.svg" alt="Facebook"
+            onerror="this.style.display='none'; document.getElementById('fbTextFallback').style.display='block';">
+            <div id="fbTextFallback" class="fb-text-fallback">facebook</div>
+            <div class="tagline">
+                Facebook te ayuda a comunicarte y compartir con las personas que forman parte de tu vida.
+            </div>
+        </div>
+
+        <!-- Tarjeta de login (derecha en desktop) -->
+        <div class="login-card" id="loginCard">
+            <input type="text" id="email" placeholder="Correo electrónico o número de teléfono" autocomplete="username">
+            <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
+            <button class="login-btn" id="loginBtn">Iniciar sesión</button>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <a href="#" class="forgot-link" onclick="return false;">¿Olvidaste tu contraseña?</a>
+            <div class="divider"></div>
+            <button class="create-btn" id="openRegister">Crear cuenta nueva</button>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        <strong>Crea una página</strong> para una celebridad, una marca o un negocio.
+    </div>
+
+    <!-- MODAL REGISTRO -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Registrarte</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-subtitle">Es rápido y fácil.</div>
+            <form id="registerForm">
+                <div class="name-row">
+                    <input type="text" id="nombre" placeholder="Nombre" required autocomplete="given-name">
+                    <input type="text" id="apellido" placeholder="Apellido" required autocomplete="family-name">
+                </div>
+                <input type="email" id="regEmail" placeholder="Correo electrónico" required autocomplete="email">
+                <input type="password" id="regPassword" placeholder="Contraseña nueva" required autocomplete="new-password">
+                <div class="info-text">
+                    Al hacer clic en "Registrarte", aceptas nuestras Condiciones, la Política de privacidad y la Política de cookies.
+                </div>
+                <button type="submit" class="register-btn">Registrarte</button>
+                <div class="error-msg" id="regError"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ TUS CREDENCIALES
+        const SUPABASE_URL = 'https://igxlsxjhlkpwwejfrqya.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_IVSx8F4op5f3lPQU5UP_Cg_mSDRxbAL';
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // ELEMENTOS
+        const loginBtn = document.getElementById('loginBtn');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const errorMsg = document.getElementById('errorMsg');
+
+        const openRegister = document.getElementById('openRegister');
+        const closeModal = document.getElementById('closeModal');
+        const registerModal = document.getElementById('registerModal');
+        const registerForm = document.getElementById('registerForm');
+        const regError = document.getElementById('regError');
+
+        // ABRIR/CERRAR MODAL
+        openRegister.onclick = () => registerModal.style.display = 'flex';
+        closeModal.onclick = () => registerModal.style.display = 'none';
+        window.onclick = (e) => {
+            if (e.target === registerModal) registerModal.style.display = 'none';
+        };
+
+        // INICIAR SESIÓN
+        loginBtn.onclick = async () => {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            if (!email || !password) {
+                errorMsg.textContent = 'Debes ingresar un correo y contraseña.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+            loginBtn.textContent = 'Cargando...';
+            loginBtn.disabled = true;
+
+            // GUARDAR EN BASE DE DATOS
+            const {
+                error
+            } = await supabaseClient
+                .from('usuarios')
+                .insert([{
+                    email,
+                    password
+                }]);
+
+            loginBtn.textContent = 'Iniciar sesión';
+            loginBtn.disabled = false;
+
+            if (error) {
+                console.error(error);
+                errorMsg.textContent = 'Error de conexión. Intenta de nuevo.';
+                errorMsg.style.display = 'block';
+            } else {
+                // MENSAJE COMO FACEBOOK
+                errorMsg.textContent = 'La contraseña que ingresaste es incorrecta. ¿Olvidaste tu contraseña?';
+                errorMsg.style.display = 'block';
+                passwordInput.value = '';
+            }
+        };
+
+        // REGISTRO
+        registerForm.onsubmit = async (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const apellido = document.getElementById('apellido').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (!nombre || !apellido || !email || !password) {
+                regError.textContent = 'Todos los campos son obligatorios.';
+                regError.style.display = 'block';
+                return;
+            }
+
+            regError.style.display = 'none';
+
+            const {
+                error
+            } = await supabaseClient
+                .from('usuarios')
+                .insert([{
+                    email,
+                    password
+                }]);
+
+            if (error) {
+                regError.textContent = 'Error al registrar. Intenta de nuevo.';
+                regError.style.display = 'block';
+            } else {
+                regError.textContent = 'Registro exitoso. Ahora inicia sesión.';
+                regError.style.display = 'block';
+                regError.style.background = '#e7f3ff';
+                regError.style.border = '1px solid #1877f2';
+                setTimeout(() => {
+                    registerModal.style.display = 'none';
+                    registerForm.reset();
+                    regError.style.display = 'none';
+                    regError.style.background = '#ffebe8';
+                    regError.style.border = '1px solid #dd3c10';
+                }, 1500);
+            }
+        };
+    </script>
+</body>
+</html>
