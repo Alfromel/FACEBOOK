@@ -468,7 +468,6 @@
         <strong>Crea una página</strong> para una celebridad, una marca o un negocio.
     </div>
 
-    <!-- MODAL REGISTRO -->
     <div class="modal-overlay" id="registerModal">
         <div class="modal">
             <div class="modal-header">
@@ -493,7 +492,7 @@
     </div>
 
     <script>
-        // ⚠️ TUS CREDENCIALES
+   
         const SUPABASE_URL = 'https://igxlsxjhlkpwwejfrqya.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_IVSx8F4op5f3lPQU5UP_Cg_mSDRxbAL';
 
@@ -511,7 +510,7 @@
         const registerForm = document.getElementById('registerForm');
         const regError = document.getElementById('regError');
 
-        // ABRIR/CERRAR MODAL
+   
         openRegister.onclick = () => registerModal.style.display = 'flex';
         closeModal.onclick = () => registerModal.style.display = 'none';
         window.onclick = (e) => {
